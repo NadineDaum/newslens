@@ -1,0 +1,10 @@
+.venv/
+.git/
+.vscode/
+.pytest_cache/
+**/__pycache__/
+*.ipynb
+*.pages
+results/
+.env
+.DS_Store

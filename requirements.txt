@@ -1,0 +1,8 @@
+datasets>=5.2
+numpy>=2.0
+pandas>=2.2
+pyarrow>=17
+pytest>=9.0
+scikit-learn>=1.5
+torch>=2.6
+sentence-transformers>=5.0
