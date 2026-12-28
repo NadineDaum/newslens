@@ -1,18 +1,15 @@
 # NewsLens
 
-NewsLens untersucht deutschsprachige Nachrichtenartikel mit drei Textrepräsentationen:
+NewsLens ist ein lokales RAG-Projekt zur Recherche in deutschsprachigen Nachrichtenartikeln. Das Projekt kombiniert semantische Suche mit einer KI-generierten Antwort und einer einfachen Streamlit-Oberfläche.
 
-- **TF-IDF** — klassische Wort- und Bigramm-Merkmale
-- **MiniLM** — semantische Embeddings
-- **E5** — semantische Embeddings
+## Projektteile
 
-Das Notebook vergleicht die Methoden bei der Ressortklassifikation und der Suche nach ähnlichen Artikeln.
-
-## Aufgaben
-
-- **Klassifikation:** Vorhersage einer von neun Nachrichtenkategorien mit logistischer Regression
-- **Ähnlichkeitssuche:** Finden der fünf ähnlichsten Trainingsartikel mittels Cosine Similarity
-- **Evaluation:** Macro-F1 und kategoriebasierte Precision@5
+- `newslens.ipynb`: Vergleich von TF-IDF, multilingual-MiniLM und multilingual-E5
+- `learning.ipynb`: Lernprototyp für Chunking, Embeddings und Retrieval
+- `rag_demo.ipynb`: RAG-Demo mit lokaler Ollama-Integration
+- `src/`: Datenvorbereitung, Embeddings, Retrieval und RAG-Pipeline
+- `app.py`: Streamlit-Weboberfläche
+- `Dockerfile`: Containerisierung der FastAPI-Anwendung
 
 ## Ergebnisse
 
@@ -22,20 +19,50 @@ Das Notebook vergleicht die Methoden bei der Ressortklassifikation und der Suche
 | MiniLM | 0.734 | 0.609 |
 | E5 | 0.615 | 0.652 |
 
-MiniLM erreicht die beste Klassifikationsleistung, E5 die beste Ähnlichkeitssuche.
+## Voraussetzungen
 
-## Ausführung
+- Python 3.12 oder neuer
+- Docker Desktop
+- Ollama mit dem Modell `qwen3:8b`
 
-1. Abhängigkeiten in der ersten Notebook-Zelle installieren.
-2. Kernel neu starten.
-3. Notebook `newslens.ipynb` von oben nach unten ausführen.
+## Installation
 
-Die Daten werden von Hugging Face geladen. Die Ergebnisse werden in `results/metrics.csv` gespeichert.
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-## Technologien
+## Ollama-Modell
 
-Python, Hugging Face Datasets, Sentence Transformers, PyTorch, scikit-learn, Pandas und NumPy.
+```bash
+ollama pull qwen3:8b
+ollama serve
+```
+
+## Anwendung starten
+
+API mit Docker:
+
+```bash
+docker build -t newslens-api .
+docker run --rm -p 8001:8000 --add-host=host.docker.internal:host-gateway newslens-api
+```
+
+Streamlit-Oberfläche:
+
+```bash
+python -m streamlit run app.py
+```
+
+Die Oberfläche läuft unter `http://localhost:8501`. Die API stellt unter `http://localhost:8001` einen `/health`- und `/ask`-Endpunkt bereit.
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest tests/test_data.py -v
+```
 
 ## Daten
 
-Verwendet wird der Datensatz [10kGNAD](https://huggingface.co/datasets/community-datasets/gnad10) mit deutschsprachigen Nachrichtenartikeln des deutschen Nachrichtenportals DER STANDARD.
+Verwendet wird der Datensatz [10kGNAD](https://huggingface.co/datasets/community-datasets/gnad10) mit deutschsprachigen Nachrichtenartikeln.
