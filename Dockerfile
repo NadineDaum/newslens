@@ -1,4 +1,3 @@
-
 # Base environment
 FROM python:3.12-slim
 
@@ -24,6 +23,7 @@ RUN useradd -m appuser && \
 USER appuser
 
 ENV HF_HOME=/home/appuser/.cache/huggingface
+ENV OLLAMA_URL=http://host.docker.internal:11434/api/chat
 
 # API port
 EXPOSE 8000

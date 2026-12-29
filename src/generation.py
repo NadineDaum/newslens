@@ -1,17 +1,31 @@
-"""LLM-based answer generation for NewsLens."""
+"""Generate source-grounded answers through the Ollama API."""
 
 import json
 import os
 from urllib.request import Request, urlopen
 
+import pandas as pd
+
 MODEL = "qwen3:8b"
 URL = os.getenv(
     "OLLAMA_URL",
-    "http://127.0.0.1:11434/api/chat"
+    "http://127.0.0.1:11434/api/chat",
 )
 
-def build_prompt(question, sources=None):
-    """Build a question with optional source context."""
+
+def build_prompt(
+    question: str,
+    sources: pd.DataFrame | None = None,
+) -> str:
+    """Build the German journalist-research prompt sent to Ollama.
+
+    Args:
+        question: Research question from the user.
+        sources: Retrieved passages containing ``source_id`` and ``text`` columns.
+
+    Returns:
+        A formatted prompt containing the question and source context.
+    """
 
     if sources is None:
         context = "No documents provided."
@@ -48,8 +62,23 @@ def build_prompt(question, sources=None):
     """
 
 
-def generate_answer(question, sources=None):
-    """Generate an answer using the local Ollama API."""
+def generate_answer(
+    question: str,
+    sources: pd.DataFrame | None = None,
+) -> str:
+    """Generate an answer using the local Ollama API.
+
+    Args:
+        question: Research question to answer.
+        sources: Retrieved passages used as grounded source context.
+
+    Returns:
+        The generated answer text.
+
+    Raises:
+        urllib.error.URLError: If Ollama cannot be reached.
+        TimeoutError: If the Ollama request exceeds 180 seconds.
+    """
 
     prompt = build_prompt(question, sources)
 
@@ -58,7 +87,7 @@ def generate_answer(question, sources=None):
         "messages": [
             {
                 "role": "user",
-                "content": prompt
+                "content": prompt,
             }
         ],
         "stream": False,
@@ -67,15 +96,15 @@ def generate_answer(question, sources=None):
             "temperature": 0,
             "seed": 42,
             "num_ctx": 4096,
-            "num_predict": 500
-        }
+            "num_predict": 500,
+        },
     }
 
     request = Request(
         URL,
         data=json.dumps(payload).encode(),
         headers={"Content-Type": "application/json"},
-        method="POST"
+        method="POST",
     )
 
     with urlopen(request, timeout=180) as response:

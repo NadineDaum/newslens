@@ -6,3 +6,9 @@ pytest>=9.0
 scikit-learn>=1.5
 torch>=2.6
 sentence-transformers>=5.0
+fastapi
+uvicorn
+pydantic
+streamlit
+requests
+ipython

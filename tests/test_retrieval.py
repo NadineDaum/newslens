@@ -1,4 +1,3 @@
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -52,4 +51,43 @@ def test_invalid_top_k():
             embeddings=embeddings,
             model=None,
             top_k=5
+        )
+
+
+@pytest.mark.parametrize("top_k", [0, -1])
+def test_invalid_top_k_bounds(top_k):
+
+    chunks = pd.DataFrame({
+        "source_id": ["A"],
+        "text": ["Text A"]
+    })
+
+    embeddings = np.array([[1.0, 0.0]])
+
+    with pytest.raises(ValueError):
+        retrieve(
+            question="Test question",
+            chunks=chunks,
+            embeddings=embeddings,
+            model=None,
+            top_k=top_k
+        )
+
+
+def test_chunks_and_embeddings_must_match():
+
+    chunks = pd.DataFrame({
+        "source_id": ["A", "B"],
+        "text": ["Text A", "Text B"]
+    })
+
+    embeddings = np.array([[1.0, 0.0]])
+
+    with pytest.raises(ValueError, match="Chunks and embeddings must match"):
+        retrieve(
+            question="Test question",
+            chunks=chunks,
+            embeddings=embeddings,
+            model=None,
+            top_k=1
         )

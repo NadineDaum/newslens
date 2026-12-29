@@ -1,12 +1,20 @@
-import streamlit as st
-import requests
+"""Streamlit interface for querying the NewsLens RAG API."""
 
-API_URL = "http://127.0.0.1:8001/ask"
+import os
+
+import requests
+import streamlit as st
+
+# Use the local API by default; container deployments can override this setting.
+API_URL = os.getenv(
+    "NEWSLENS_API_URL",
+    "http://127.0.0.1:8000/ask",
+)
 
 st.set_page_config(
     page_title="NewsLens",
     page_icon="📰",
-    layout="centered"
+    layout="centered",
 )
 
 st.title("📰 NewsLens")
@@ -14,7 +22,7 @@ st.caption("KI-gestützte Recherche im Nachrichtenarchiv")
 
 question = st.text_area(
     "Deine Recherchefrage",
-    placeholder="Welche Risiken sind mit der Selbstständigkeit verbunden?"
+    placeholder="Welche Risiken sind mit der Selbstständigkeit verbunden?",
 )
 
 if st.button("Antwort generieren", type="primary"):
@@ -29,7 +37,7 @@ if st.button("Antwort generieren", type="primary"):
                 response = requests.post(
                     API_URL,
                     json={"question": question, "top_k": 3},
-                    timeout=120
+                    timeout=120,
                 )
 
                 response.raise_for_status()
