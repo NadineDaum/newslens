@@ -1,0 +1,7 @@
+metric,v1,v2,delta
+hit_at_3,1.0,1.0,0.0
+hit_at_1,0.75,0.75,0.0
+answer_correctness,0.8,0.9,0.1
+faithfulness_answerable,0.75,0.75,0.0
+citation_validity,1.0,1.0,0.0
+abstention,0.5,1.0,0.5
