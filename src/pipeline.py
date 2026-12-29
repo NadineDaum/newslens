@@ -1,11 +1,15 @@
-
 """Orchestration of the NewsLens RAG pipeline."""
 
 from .data import load_articles, chunk_articles
 from .embeddings import load_embedding_model, embed_passages
 from .retrieval import retrieve
 from .generation import generate_answer
+import logging
+from time import perf_counter
+from urllib.error import URLError
 
+
+logger = logging.getLogger("newslens.pipeline")
 
 def prepare_pipeline(n_articles=30):
     """Initialize the RAG pipeline."""
@@ -32,8 +36,13 @@ def prepare_pipeline(n_articles=30):
 
 def answer_question(question, pipeline, top_k=3):
     """Retrieve sources and generate an answer."""
+    
+    logger.info("RAG request started | top_k=%s", top_k)
+    
+    start_time = perf_counter()
 
     if not question.strip():
+        logger.warning("RAG request rejected | empty question")
         raise ValueError("Question must not be empty")
 
     sources = retrieve(
@@ -44,7 +53,21 @@ def answer_question(question, pipeline, top_k=3):
         top_k=top_k
     )
 
-    answer = generate_answer(question, sources)
+    try:
+        answer = generate_answer(question, sources)
+
+    except (URLError, TimeoutError) as error:
+        logger.error(
+            "RAG generation failed | error_type=%s",
+            type(error).__name__
+        )
+        raise
+
+    duration = perf_counter() - start_time
+    logger.info(
+        "RAG request completed | latency=%.2fs",
+        duration
+    )
 
     return {
         "question": question,
