@@ -1,15 +1,17 @@
 """Orchestration of the NewsLens RAG pipeline."""
 
-from .data import load_articles, chunk_articles
-from .embeddings import load_embedding_model, embed_passages
-from .retrieval import retrieve
-from .generation import generate_answer
 import logging
 from time import perf_counter
 from urllib.error import URLError
 
+from .data import load_articles, chunk_articles
+from .embeddings import load_embedding_model, embed_passages
+from .generation import generate_answer
+from .retrieval import retrieve
+
 
 logger = logging.getLogger("newslens.pipeline")
+
 
 def prepare_pipeline(n_articles=30):
     """Initialize the RAG pipeline."""
@@ -36,9 +38,9 @@ def prepare_pipeline(n_articles=30):
 
 def answer_question(question, pipeline, top_k=3):
     """Retrieve sources and generate an answer."""
-    
+
     logger.info("RAG request started | top_k=%s", top_k)
-    
+
     start_time = perf_counter()
 
     if not question.strip():

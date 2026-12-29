@@ -1,4 +1,3 @@
-
 import pandas as pd
 
 from src.generation import build_prompt
@@ -29,4 +28,4 @@ def test_prompt_without_sources():
 
     prompt = build_prompt("Testfrage")
 
-    assert "Keine Dokumente bereitgestellt." in prompt
+    assert "No documents provided." in prompt

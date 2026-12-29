@@ -27,8 +27,8 @@ def load_articles(
         random_state=seed
     ).copy()
 
-    print(f"Gefundene Artikel: {len(articles)}")
-    print(f"Ausgewählte Artikel: {len(selected_articles)}")
+    print(f"Articles found: {len(articles)}")
+    print(f"Articles selected: {len(selected_articles)}")
 
     return selected_articles
 
@@ -64,11 +64,11 @@ def chunk_articles(articles, chunk_size=150, overlap=25):
 
     chunk_df = pd.DataFrame(chunks)
 
-    print(f"Erzeugte Textabschnitte: {len(chunk_df)}")
+    print(f"Text chunks created: {len(chunk_df)}")
 
     if not chunk_df.empty:
         preview = chunk_df["text"].head(3)
         for index, passage in enumerate(preview, start=1):
-            print(f"Chunk {index}-Vorschau: {passage[:150]}...")
+            print(f"Chunk {index} preview: {passage[:150]}...")
 
     return chunk_df

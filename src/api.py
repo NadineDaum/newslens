@@ -1,4 +1,3 @@
-
 """REST API for the NewsLens RAG application."""
 
 from contextlib import asynccontextmanager
@@ -13,6 +12,7 @@ from .pipeline import prepare_pipeline, answer_question
 # Initialize the pipeline once at server startup
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Initialize and release the RAG pipeline for the API lifecycle."""
 
     app.state.pipeline = prepare_pipeline()
 
@@ -39,6 +39,7 @@ class QuestionRequest(BaseModel):
 # Endpoint 1: Health check
 @app.get("/health")
 def health(request: Request):
+    """Report API readiness and the number of available text chunks."""
 
     return {
         "status": "pipeline_ready",
@@ -49,6 +50,7 @@ def health(request: Request):
 # Endpoint 2: Answer a question
 @app.post("/ask")
 def ask(body: QuestionRequest, request: Request):
+    """Retrieve relevant sources and generate an answer for a question."""
 
     if not body.question.strip():
         raise HTTPException(
